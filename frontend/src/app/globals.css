@@ -26,7 +26,7 @@ body {
   color: var(--foreground);
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
   line-height: 1.6;
-  overflow-x: auto;
+  overflow-x: hidden;
 }
 
 /* Custom scrollbar */
@@ -83,40 +83,62 @@ body {
 @keyframes cloudDrift {
   0% {
     transform: translateX(0) translateY(0);
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.15;
+  }
+  15% {
+    opacity: 0.3;
+  }
+  85% {
+    opacity: 0.3;
+  }
+  92% {
+    opacity: 0.15;
   }
   100% {
-    transform: translateX(100vw) translateY(-3px);
+    transform: translateX(calc(100vw + 200px)) translateY(-3px);
+    opacity: 0;
   }
 }
 
 .animate-cloud-drift-1 {
   animation: cloudDrift 60s linear infinite;
+  animation-delay: 0s;
 }
 
 .animate-cloud-drift-2 {
   animation: cloudDrift 70s linear infinite;
+  animation-delay: 8s;
 }
 
 .animate-cloud-drift-3 {
   animation: cloudDrift 65s linear infinite;
+  animation-delay: 15s;
 }
 
 .animate-cloud-drift-4 {
   animation: cloudDrift 55s linear infinite;
+  animation-delay: 22s;
 }
 
 .animate-cloud-drift-5 {
   animation: cloudDrift 75s linear infinite;
+  animation-delay: 30s;
 }
 
 .animate-cloud-drift-6 {
   animation: cloudDrift 62s linear infinite;
+  animation-delay: 38s;
 }
 
 .animate-cloud-drift-7 {
   animation: cloudDrift 68s linear infinite;
+  animation-delay: 45s;
 }
 
 .animate-cloud-drift-8 {
   animation: cloudDrift 58s linear infinite;
+  animation-delay: 52s;
 }

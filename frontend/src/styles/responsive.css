@@ -14,8 +14,7 @@ html, body {
 
 /* Ensure all sections use full width */
 section {
-  width: 100% !important;
-  max-width: none !important;
+  width: 100%;
 }
 
 /* Container width optimization */

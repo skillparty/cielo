@@ -1,77 +1,135 @@
-import { ShieldCheckIcon, HeartIcon, StarIcon, TruckIcon } from '@heroicons/react/24/outline'
+'use client'
+
+import { motion } from 'framer-motion'
+import Image from 'next/image'
+import { useScrollAnimation } from '@/hooks/useScrollAnimation'
+import { Award, Heart, Shield, TrendingUp } from 'lucide-react'
 
 const values = [
   {
-    icon: ShieldCheckIcon,
-    title: 'Calidad Garantizada',
-    description: 'Rigurosos controles de calidad en cada etapa del proceso, desde la selección hasta la entrega.'
+    icon: Shield,
+    title: 'Calidad Premium',
+    description: 'Rigurosos controles de calidad en cada etapa del proceso, desde la selección hasta la entrega.',
+    image: '/images/about/values/calidad.jpg',
+    color: 'from-blue-500 to-cyan-500'
   },
   {
-    icon: HeartIcon,
-    title: 'Pasión Familiar',
-    description: 'Más de 20 años de tradición familiar, transmitiendo conocimiento y amor por nuestro trabajo.'
+    icon: Heart,
+    title: 'Tradición Familiar',
+    description: 'Más de 20 años de tradición familiar, transmitiendo conocimiento y amor por nuestro trabajo.',
+    image: '/images/about/values/tradicion.jpg',
+    color: 'from-red-500 to-pink-500'
   },
   {
-    icon: StarIcon,
+    icon: Award,
+    title: 'Compromiso',
+    description: 'Dedicación absoluta con nuestros clientes y la comunidad boliviana.',
+    image: '/images/about/values/compromiso.jpg',
+    color: 'from-yellow-500 to-orange-500'
+  },
+  {
+    icon: TrendingUp,
     title: 'Excelencia',
-    description: 'Búsqueda constante de la perfección en productos y servicios para superar expectativas.'
-  },
-  {
-    icon: TruckIcon,
-    title: 'Servicio Confiable',
-    description: 'Entrega puntual y segura, manteniendo la cadena de frío para preservar la frescura.'
+    description: 'Búsqueda constante de la perfección en productos y servicios para superar expectativas.',
+    image: '/images/about/values/excelencia.jpg',
+    color: 'from-green-500 to-emerald-500'
   }
 ]
 
 export default function ValuesSection() {
+  const { ref, isVisible } = useScrollAnimation({ threshold: 0.1 })
+
   return (
-    <section className="py-12 sm:py-16 bg-neutral-50 w-full">
-      <div className="w-full mx-auto px-3 sm:px-4 md:px-6 lg:px-8 xl:px-12 2xl:px-16">
-        <div className="text-center mb-8 sm:mb-12">
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-display font-bold text-neutral-900 mb-3 sm:mb-4">
-            Nuestros Valores
+    <section ref={ref} className="py-16 lg:py-24 bg-white relative overflow-hidden">
+      {/* Background Pattern */}
+      <div className="absolute inset-0 opacity-5">
+        <div className="absolute inset-0" style={{
+          backgroundImage: 'radial-gradient(circle at 2px 2px, #8B2635 1px, transparent 0)',
+          backgroundSize: '40px 40px'
+        }}></div>
+      </div>
+
+      <div className="w-full px-4 lg:px-8 relative z-10">
+        {/* Section Header */}
+        <motion.div 
+          className="text-center mb-16"
+          initial={{ opacity: 0, y: 30 }}
+          animate={isVisible ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.6 }}
+        >
+          <h2 className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-neutral-900 mb-4">
+            Nuestros <span className="text-primary-700">Valores</span>
           </h2>
-          <p className="text-base sm:text-lg md:text-xl text-neutral-600 max-w-2xl mx-auto px-4">
-            Los principios que guían cada decisión y acción en Cielo Carnes
+          <div className="w-24 h-1 bg-gradient-to-r from-transparent via-primary-700 to-transparent mx-auto mb-6"></div>
+          <p className="text-lg md:text-xl text-neutral-600 max-w-3xl mx-auto">
+            Los principios que definen quiénes somos y cómo trabajamos cada día
           </p>
-        </div>
+        </motion.div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
+        {/* Values Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-10">
           {values.map((value, index) => (
-            <div key={index} className="text-center group">
-              <div className="w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 bg-primary-100 rounded-full flex items-center justify-center mx-auto mb-3 sm:mb-4 group-hover:bg-primary-200 transition-colors">
-                <value.icon className="h-6 w-6 sm:h-7 sm:w-7 md:h-8 md:w-8 text-primary-700" />
-              </div>
-              <h3 className="text-lg sm:text-xl font-semibold text-neutral-900 mb-2 sm:mb-3">
-                {value.title}
-              </h3>
-              <p className="text-sm sm:text-base text-neutral-600 leading-relaxed">
-                {value.description}
-              </p>
-            </div>
+            <ValueCard key={index} value={value} index={index} isVisible={isVisible} />
           ))}
-        </div>
-
-        {/* Stats */}
-        <div className="mt-12 sm:mt-16 grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 md:gap-8 text-center">
-          <div>
-            <div className="text-2xl sm:text-3xl md:text-4xl font-bold text-primary-700 mb-1 sm:mb-2">20+</div>
-            <div className="text-xs sm:text-sm md:text-base text-neutral-600">Años de Experiencia</div>
-          </div>
-          <div>
-            <div className="text-2xl sm:text-3xl md:text-4xl font-bold text-primary-700 mb-1 sm:mb-2">1000+</div>
-            <div className="text-xs sm:text-sm md:text-base text-neutral-600">Clientes Satisfechos</div>
-          </div>
-          <div>
-            <div className="text-2xl sm:text-3xl md:text-4xl font-bold text-primary-700 mb-1 sm:mb-2">50+</div>
-            <div className="text-xs sm:text-sm md:text-base text-neutral-600">Productos Disponibles</div>
-          </div>
-          <div>
-            <div className="text-2xl sm:text-3xl md:text-4xl font-bold text-primary-700 mb-1 sm:mb-2">100%</div>
-            <div className="text-xs sm:text-sm md:text-base text-neutral-600">Calidad Garantizada</div>
-          </div>
         </div>
       </div>
     </section>
+  )
+}
+
+function ValueCard({ value, index, isVisible }: { value: typeof values[0], index: number, isVisible: boolean }) {
+  const Icon = value.icon
+
+  return (
+    <motion.div
+      className="group relative"
+      initial={{ opacity: 0, y: 30 }}
+      animate={isVisible ? { opacity: 1, y: 0 } : {}}
+      transition={{ duration: 0.6, delay: index * 0.15 }}
+    >
+      <div className="relative h-80 rounded-2xl overflow-hidden shadow-2xl cursor-pointer">
+        {/* Placeholder temporal - Gradient de fondo */}
+        <div className={`absolute inset-0 bg-gradient-to-br ${value.color}`}></div>
+        {/* Descomentar cuando subas la imagen:
+        <Image
+          src={value.image}
+          alt={value.title}
+          fill
+          className="object-cover transition-transform duration-700 group-hover:scale-110"
+        />
+        <div className={`absolute inset-0 bg-gradient-to-br ${value.color} opacity-60 group-hover:opacity-70 transition-opacity duration-300`}></div>
+        */}
+        
+        {/* Content */}
+        <div className="relative h-full flex flex-col items-center justify-center p-8 text-center text-white">
+          {/* Icon */}
+          <motion.div
+            className="mb-6 p-4 bg-white/20 backdrop-blur-sm rounded-full"
+            whileHover={{ rotate: 360, scale: 1.1 }}
+            transition={{ duration: 0.6 }}
+          >
+            <Icon className="w-12 h-12" />
+          </motion.div>
+          
+          {/* Title */}
+          <h3 className="text-2xl lg:text-3xl font-extrabold mb-4 drop-shadow-lg">
+            {value.title}
+          </h3>
+          
+          {/* Description */}
+          <p className="text-white/95 leading-relaxed max-w-md drop-shadow-md">
+            {value.description}
+          </p>
+          
+          {/* Decorative Line */}
+          <motion.div
+            className="absolute bottom-8 left-1/2 -translate-x-1/2 w-16 h-1 bg-white/50 rounded-full"
+            initial={{ width: 0 }}
+            animate={isVisible ? { width: 64 } : {}}
+            transition={{ duration: 0.8, delay: index * 0.15 + 0.3 }}
+          />
+        </div>
+      </div>
+    </motion.div>
   )
 }

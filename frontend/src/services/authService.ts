@@ -7,11 +7,25 @@ export interface LoginData {
 }
 
 export interface RegisterData {
-  name: string
+  firstName: string
+  lastName: string
   email: string
-  password: string
-  password_confirmation: string
-  phone?: string
+  phone: string
+  password?: string
+  password_confirmation?: string
+  verificationType?: 'email' | 'whatsapp'
+}
+
+export interface VerifyCodeData {
+  email: string
+  phone: string
+  code: string
+}
+
+export interface SendCodeData {
+  email: string
+  phone: string
+  method: 'email' | 'whatsapp'
 }
 
 export interface AuthResponse {
@@ -76,5 +90,29 @@ export const authService = {
   getToken(): string | null {
     if (typeof window === 'undefined') return null
     return localStorage.getItem('auth_token')
+  },
+
+  // Send verification code
+  async sendVerificationCode(data: SendCodeData): Promise<{ success: boolean; message: string }> {
+    const response = await api.post('/auth/send-code', data)
+    return response.data
+  },
+
+  // Verify code
+  async verifyCode(data: VerifyCodeData): Promise<{ success: boolean; token?: string }> {
+    const response = await api.post('/auth/verify-code', data)
+    return response.data
+  },
+
+  // Google OAuth login
+  async googleLogin(token: string): Promise<AuthResponse> {
+    const response = await api.post('/auth/google', { token })
+    const { user, token: authToken } = response.data.data
+    
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('auth_token', authToken)
+    }
+    
+    return { user, token: authToken }
   }
 }

@@ -1,82 +1,115 @@
-const team = [
+'use client'
+
+import { motion } from 'framer-motion'
+import Image from 'next/image'
+import { useScrollAnimation } from '@/hooks/useScrollAnimation'
+import { Users, Award, Heart } from 'lucide-react'
+
+const teamImages = [
   {
-    name: 'Carlos Mendoza',
-    role: 'Fundador y Director General',
-    description: 'Con más de 25 años de experiencia en la industria cárnica, Carlos fundó Cielo Carnes con la visión de ofrecer productos de calidad excepcional.',
-    image: '/images/team/carlos.jpg'
+    src: '/images/about/team/team-1.jpg',
+    title: 'Nuestro Equipo en Acción',
+    description: 'Profesionales dedicados trabajando con pasión',
+    placeholder: 'bg-gradient-to-br from-red-600 to-pink-700'
   },
   {
-    name: 'María Gonzales',
-    role: 'Directora de Calidad',
-    description: 'Especialista en seguridad alimentaria, María supervisa todos los procesos de calidad y garantiza los más altos estándares.',
-    image: '/images/team/maria.jpg'
+    src: '/images/about/team/team-2.jpg',
+    title: 'Proceso de Producción',
+    description: 'Calidad en cada etapa del proceso',
+    placeholder: 'bg-gradient-to-br from-blue-600 to-indigo-700'
   },
   {
-    name: 'Roberto Silva',
-    role: 'Maestro Carnicero',
-    description: 'Con 20 años de experiencia, Roberto es experto en cortes especiales y selección de las mejores piezas de carne.',
-    image: '/images/team/roberto.jpg'
-  },
-  {
-    name: 'Ana Vargas',
-    role: 'Atención al Cliente',
-    description: 'Ana se encarga de brindar el mejor servicio a nuestros clientes, asegurando que cada experiencia sea excepcional.',
-    image: '/images/team/ana.jpg'
+    src: '/images/about/team/team-3.jpg',
+    title: 'Productos Premium',
+    description: 'Excelencia en cada producto que ofrecemos',
+    placeholder: 'bg-gradient-to-br from-green-600 to-teal-700'
   }
 ]
 
 export default function TeamSection() {
-  return (
-    <section className="py-12 sm:py-16 bg-white w-full">
-      <div className="w-full mx-auto px-3 sm:px-4 md:px-6 lg:px-8 xl:px-12 2xl:px-16">
-        <div className="text-center mb-8 sm:mb-12">
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-display font-bold text-neutral-900 mb-3 sm:mb-4">
-            Nuestro Equipo
-          </h2>
-          <p className="text-base sm:text-lg md:text-xl text-neutral-600 max-w-2xl mx-auto px-4">
-            Conoce a las personas apasionadas que hacen posible la excelencia de Cielo Carnes
-          </p>
-        </div>
+  const { ref, isVisible } = useScrollAnimation({ threshold: 0.2 })
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
-          {team.map((member, index) => (
-            <div key={index} className="text-center group">
-              {/* Photo */}
-              <div className="relative w-24 h-24 sm:w-28 sm:h-28 md:w-32 md:h-32 mx-auto mb-3 sm:mb-4 overflow-hidden rounded-full bg-gradient-to-br from-primary-100 to-secondary-100">
-                <div className="w-full h-full flex items-center justify-center">
-                  <span className="text-2xl sm:text-3xl md:text-4xl">👤</span>
+  return (
+    <section ref={ref} className="py-16 lg:py-24 bg-gradient-to-b from-neutral-50 to-white relative overflow-hidden">
+      {/* Background Decoration */}
+      <div className="absolute top-0 left-0 w-64 h-64 bg-primary-100 rounded-full filter blur-3xl opacity-20 -translate-x-1/2 -translate-y-1/2"></div>
+      <div className="absolute bottom-0 right-0 w-96 h-96 bg-secondary-100 rounded-full filter blur-3xl opacity-20 translate-x-1/2 translate-y-1/2"></div>
+
+      <div className="w-full px-4 lg:px-8 relative z-10">
+        {/* Section Header */}
+        <motion.div 
+          className="text-center mb-16"
+          initial={{ opacity: 0, y: 30 }}
+          animate={isVisible ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.6 }}
+        >
+          <h2 className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-neutral-900 mb-4">
+            Nuestro <span className="text-primary-700">Equipo</span>
+          </h2>
+          <div className="w-24 h-1 bg-gradient-to-r from-transparent via-primary-700 to-transparent mx-auto mb-6"></div>
+          <p className="text-lg md:text-xl text-neutral-600 max-w-3xl mx-auto">
+            Personas apasionadas comprometidas con la excelencia y calidad en cada producto
+          </p>
+        </motion.div>
+
+        {/* Team Gallery */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-10 mb-16">
+          {teamImages.map((item, index) => (
+            <motion.div
+              key={index}
+              className="group relative"
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={isVisible ? { opacity: 1, scale: 1 } : {}}
+              transition={{ duration: 0.6, delay: index * 0.2 }}
+            >
+              <div className="relative h-72 lg:h-80 rounded-2xl overflow-hidden shadow-xl">
+                {/* Placeholder temporal */}
+                <div className={`absolute inset-0 ${item.placeholder}`} />
+                {/* Descomentar cuando subas la imagen:
+                <Image
+                  src={item.src}
+                  alt={item.title}
+                  fill
+                  className="object-cover transition-transform duration-500 group-hover:scale-110"
+                />
+                */}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
+                
+                {/* Content Overlay */}
+                <div className="absolute bottom-0 left-0 right-0 p-6 text-white transform transition-transform duration-300 group-hover:translate-y-0 translate-y-2">
+                  <h3 className="text-xl font-bold mb-2">{item.title}</h3>
+                  <p className="text-white/90 text-sm">{item.description}</p>
                 </div>
               </div>
-
-              {/* Info */}
-              <h3 className="text-lg sm:text-xl font-semibold text-neutral-900 mb-1">
-                {member.name}
-              </h3>
-              <p className="text-primary-700 font-medium mb-2 sm:mb-3 text-sm sm:text-base">
-                {member.role}
-              </p>
-              <p className="text-neutral-600 text-xs sm:text-sm leading-relaxed">
-                {member.description}
-              </p>
-            </div>
+            </motion.div>
           ))}
         </div>
 
-        {/* Call to Action */}
-        <div className="mt-12 sm:mt-16 text-center">
-          <div className="bg-gradient-to-r from-primary-700 to-primary-900 rounded-2xl p-6 sm:p-8 text-white">
-            <h3 className="text-xl sm:text-2xl md:text-3xl font-display font-bold mb-3 sm:mb-4">
-              ¿Quieres formar parte de nuestro equipo?
-            </h3>
-            <p className="text-primary-100 mb-4 sm:mb-6 max-w-2xl mx-auto text-sm sm:text-base px-4">
-              Siempre estamos buscando personas apasionadas que compartan nuestros valores 
-              de calidad y excelencia en el servicio.
-            </p>
-            <button className="bg-white text-primary-700 px-6 sm:px-8 py-2.5 sm:py-3 rounded-lg font-semibold hover:bg-neutral-100 transition-colors text-sm sm:text-base">
-              Ver Oportunidades
-            </button>
+        {/* Stats */}
+        <motion.div 
+          className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-10"
+          initial={{ opacity: 0, y: 30 }}
+          animate={isVisible ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.8, delay: 0.6 }}
+        >
+          <div className="bg-white rounded-2xl p-8 shadow-xl text-center border-t-4 border-primary-700">
+            <Users className="w-12 h-12 text-primary-700 mx-auto mb-4" />
+            <div className="text-4xl font-extrabold text-neutral-900 mb-2">20+</div>
+            <div className="text-neutral-600 font-medium">Profesionales Dedicados</div>
           </div>
-        </div>
+          
+          <div className="bg-white rounded-2xl p-8 shadow-xl text-center border-t-4 border-secondary-500">
+            <Award className="w-12 h-12 text-secondary-600 mx-auto mb-4" />
+            <div className="text-4xl font-extrabold text-neutral-900 mb-2">25+</div>
+            <div className="text-neutral-600 font-medium">Años de Experiencia</div>
+          </div>
+          
+          <div className="bg-white rounded-2xl p-8 shadow-xl text-center border-t-4 border-red-500">
+            <Heart className="w-12 h-12 text-red-500 mx-auto mb-4" />
+            <div className="text-4xl font-extrabold text-neutral-900 mb-2">100%</div>
+            <div className="text-neutral-600 font-medium">Pasión y Compromiso</div>
+          </div>
+        </motion.div>
       </div>
     </section>
   )

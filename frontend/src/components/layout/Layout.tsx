@@ -11,7 +11,7 @@ export default function Layout({ children }: LayoutProps) {
   return (
     <div className="min-h-screen w-full flex flex-col bg-gray-50">
       <Header />
-      <main className="flex-1 w-full">
+      <main className="flex-1 w-full overflow-x-hidden">
         {children}
       </main>
       <Footer />
