@@ -36,6 +36,10 @@ Route::post('/recetario/{recipe}/combo', [RecipeController::class, 'addCombo'])-
 Route::get('/contacto', [ContactController::class, 'index'])->name('contact.index');
 Route::post('/contacto', [ContactController::class, 'store'])->name('contact.store');
 
+// Rutas legales
+Route::view('/terminos', 'legal.terms')->name('terms');
+Route::view('/privacidad', 'legal.privacy')->name('privacy');
+
 // Rutas de tienda
 Route::get('/tienda', [ShopController::class, 'index'])->name('shop.index');
 Route::get('/tienda/categoria/{category}', [ShopController::class, 'category'])->name('shop.category');
@@ -56,7 +60,7 @@ Route::get('/checkout/exito', [CheckoutController::class, 'success'])->name('che
 
 Route::get('/dashboard', function () {
     return view('dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+})->middleware(['auth'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
@@ -70,27 +74,27 @@ Route::middleware('auth')->group(function () {
     Route::post('/pedido/{order}/repetir', [OrderController::class, 'reorder'])->name('orders.reorder');
 });
 
-// Rutas de administración
-Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
-    // Dashboard administrativo
-    Route::get('/dashboard', [AdminOrderController::class, 'dashboard'])->name('dashboard');
-    
-    // Gestión de pedidos
-    Route::get('/pedidos', [AdminOrderController::class, 'index'])->name('orders.index');
-    Route::get('/pedidos/{order}', [AdminOrderController::class, 'show'])->name('orders.show');
-    Route::patch('/pedidos/{order}/estado', [AdminOrderController::class, 'updateStatus'])->name('orders.update-status');
-    Route::get('/pedidos/{order}/notas', [AdminOrderController::class, 'notes'])->name('orders.notes');
-    
-    // Gestión de pagos
-    Route::post('/pedidos/pagos/{payment}/verificar', [AdminOrderController::class, 'verifyPayment'])->name('orders.verify-payment');
-    Route::post('/pedidos/pagos/{payment}/reembolso', [AdminOrderController::class, 'processRefund'])->name('orders.process-refund');
-    
-    // Acciones en lote
-    Route::post('/pedidos/lote', [AdminOrderController::class, 'bulkAction'])->name('orders.bulk-action');
-    
-    // Exportaciones
-    Route::get('/pedidos/exportar', [AdminOrderController::class, 'export'])->name('orders.export');
-});
+// Rutas de administración - COMENTADAS porque están duplicadas en admin.php
+// Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+//     // Dashboard administrativo
+//     Route::get('/dashboard', [AdminOrderController::class, 'dashboard'])->name('dashboard');
+//     
+//     // Gestión de pedidos
+//     Route::get('/pedidos', [AdminOrderController::class, 'index'])->name('orders.index');
+//     Route::get('/pedidos/{order}', [AdminOrderController::class, 'show'])->name('orders.show');
+//     Route::patch('/pedidos/{order}/estado', [AdminOrderController::class, 'updateStatus'])->name('orders.update-status');
+//     Route::get('/pedidos/{order}/notas', [AdminOrderController::class, 'notes'])->name('orders.notes');
+//     
+//     // Gestión de pagos
+//     Route::post('/pedidos/pagos/{payment}/verificar', [AdminOrderController::class, 'verifyPayment'])->name('orders.verify-payment');
+//     Route::post('/pedidos/pagos/{payment}/reembolso', [AdminOrderController::class, 'processRefund'])->name('orders.process-refund');
+//     
+//     // Acciones en lote
+//     Route::post('/pedidos/lote', [AdminOrderController::class, 'bulkAction'])->name('orders.bulk-action');
+//     
+//     // Exportaciones
+//     Route::get('/pedidos/exportar', [AdminOrderController::class, 'export'])->name('orders.export');
+// });
 
 require __DIR__.'/auth.php';
 require __DIR__.'/admin.php';

@@ -1,85 +1,65 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
+import Link from 'next/link'
+import Image from 'next/image'
 import Layout from '@/components/layout/Layout'
 import { useProducts } from '@/hooks/useProducts'
 import { useCategories } from '@/hooks/useCategories'
+import { useCart } from '@/hooks/useCart'
 import { 
   Filter, 
   Grid, 
   List, 
-  ChevronDown,
-  Star,
-  ShoppingCart,
-  Heart,
-  Search,
-  X,
-  SlidersHorizontal
+  Star, 
+  ShoppingCart, 
+  Heart, 
+  Search, 
+  X, 
+  SlidersHorizontal,
+  Loader2
 } from 'lucide-react'
 
 export default function ShopPage() {
-  const { products, loading: productsLoading } = useProducts()
-  const { categories, loading: categoriesLoading } = useCategories()
-  
-  const [filteredProducts, setFilteredProducts] = useState(products)
   const [selectedCategory, setSelectedCategory] = useState<string>('all')
   const [priceRange, setPriceRange] = useState<[number, number]>([0, 500])
   const [sortBy, setSortBy] = useState('featured')
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid')
   const [searchTerm, setSearchTerm] = useState('')
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false)
+  
+  const { products, loading: productsLoading } = useProducts({
+    category_id: selectedCategory !== 'all' ? selectedCategory : undefined,
+    search: searchTerm,
+    min_price: priceRange[0],
+    max_price: priceRange[1],
+    sort: sortBy as any,
+    per_page: 12 // Server side pagination
+  })
 
-  useEffect(() => {
-    let filtered = [...products]
+  const { categories, loading: categoriesLoading } = useCategories()
+  const { addToCart } = useCart()
+  const [addingId, setAddingId] = useState<string | null>(null)
 
-    // Filter by category
-    if (selectedCategory !== 'all') {
-      filtered = filtered.filter(p => p.category_id === parseInt(selectedCategory))
-    }
-
-    // Filter by search term
-    if (searchTerm) {
-      filtered = filtered.filter(p => 
-        p.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        p.description?.toLowerCase().includes(searchTerm.toLowerCase())
-      )
-    }
-
-    // Filter by price range
-    filtered = filtered.filter(p => 
-      p.price >= priceRange[0] && p.price <= priceRange[1]
-    )
-
-    // Sort products
-    switch (sortBy) {
-      case 'price-asc':
-        filtered.sort((a, b) => a.price - b.price)
-        break
-      case 'price-desc':
-        filtered.sort((a, b) => b.price - a.price)
-        break
-      case 'name':
-        filtered.sort((a, b) => a.name.localeCompare(b.name))
-        break
-      default:
-        // Keep original order for 'featured'
-        break
-    }
-
-    setFilteredProducts(filtered)
-  }, [products, selectedCategory, priceRange, sortBy, searchTerm])
-
+  const handleAddToCart = async (e: React.MouseEvent, productId: string) => {
+    e.preventDefault()
+    e.stopPropagation()
+    setAddingId(productId)
+    await addToCart(productId, 1)
+    setAddingId(null)
+  }
+  
   const loading = productsLoading || categoriesLoading
 
   return (
     <Layout>
       {/* Hero Section */}
-      <section className="bg-gradient-to-r from-primary-700 to-primary-900 py-12 sm:py-16 w-full">
+      <section className="bg-gradient-to-r from-[#8B2635] to-[#7A222F] py-12 sm:py-16 w-full">
         <div className="w-full mx-auto px-3 sm:px-4 md:px-6 lg:px-8 xl:px-12 2xl:px-16">
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-display font-bold text-white mb-3 sm:mb-4 leading-tight">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-serif font-bold text-white mb-3 sm:mb-4 leading-tight">
             Nuestra Tienda
           </h1>
-          <p className="text-base sm:text-lg md:text-xl text-primary-100 max-w-2xl">
+          <p className="text-base sm:text-lg md:text-xl text-primary-100 max-w-2xl text-white/90">
             Explora nuestra selección premium de carnes frescas, fiambres y productos especiales
           </p>
         </div>
@@ -97,7 +77,7 @@ export default function ShopPage() {
                 placeholder="Buscar productos..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500"
+                className="w-full pl-10 pr-4 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:border-[#8B2635] focus:ring-1 focus:ring-[#8B2635]"
               />
               {searchTerm && (
                 <button
@@ -113,12 +93,12 @@ export default function ShopPage() {
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
-              className="px-3 sm:px-4 py-2 text-sm sm:text-base border border-neutral-300 rounded-lg focus:outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500"
+              className="px-3 sm:px-4 py-2 text-sm sm:text-base border border-neutral-300 rounded-lg focus:outline-none focus:border-[#8B2635] focus:ring-1 focus:ring-[#8B2635]"
             >
               <option value="featured">Destacados</option>
               <option value="name">Nombre A-Z</option>
-              <option value="price-asc">Precio: Menor a Mayor</option>
-              <option value="price-desc">Precio: Mayor a Menor</option>
+              <option value="price_asc">Precio: Menor a Mayor</option>
+              <option value="price_desc">Precio: Mayor a Menor</option>
             </select>
 
             {/* View Mode */}
@@ -127,7 +107,7 @@ export default function ShopPage() {
                 onClick={() => setViewMode('grid')}
                 className={`p-2 rounded-lg transition-colors ${
                   viewMode === 'grid' 
-                    ? 'bg-primary-700 text-white' 
+                    ? 'bg-[#8B2635] text-white' 
                     : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200'
                 }`}
               >
@@ -137,7 +117,7 @@ export default function ShopPage() {
                 onClick={() => setViewMode('list')}
                 className={`p-2 rounded-lg transition-colors ${
                   viewMode === 'list' 
-                    ? 'bg-primary-700 text-white' 
+                    ? 'bg-[#8B2635] text-white' 
                     : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200'
                 }`}
               >
@@ -148,7 +128,7 @@ export default function ShopPage() {
             {/* Mobile Filters Toggle */}
             <button
               onClick={() => setMobileFiltersOpen(!mobileFiltersOpen)}
-              className="lg:hidden flex items-center gap-2 px-3 sm:px-4 py-2 bg-primary-700 text-white rounded-lg hover:bg-primary-600 transition-colors text-sm sm:text-base"
+              className="lg:hidden flex items-center gap-2 px-3 sm:px-4 py-2 bg-[#8B2635] text-white rounded-lg hover:bg-[#7A222F] transition-colors text-sm sm:text-base"
             >
               <SlidersHorizontal className="h-4 w-4 sm:h-5 sm:w-5" />
               Filtros
@@ -185,30 +165,30 @@ export default function ShopPage() {
                     Categorías
                   </h3>
                   <div className="space-y-2">
-                    <label className="flex items-center cursor-pointer hover:text-primary-700 transition-colors">
+                    <label className="flex items-center cursor-pointer hover:text-[#8B2635] transition-colors">
                       <input
                         type="radio"
                         name="category"
                         value="all"
                         checked={selectedCategory === 'all'}
                         onChange={(e) => setSelectedCategory(e.target.value)}
-                        className="mr-3 text-primary-700 focus:ring-primary-500"
+                        className="mr-3 text-[#8B2635] focus:ring-[#8B2635]"
                       />
-                      <span className={selectedCategory === 'all' ? 'font-semibold text-primary-700' : ''}>
+                      <span className={selectedCategory === 'all' ? 'font-semibold text-[#8B2635]' : ''}>
                         Todos los productos
                       </span>
                     </label>
                     {categories.map((category) => (
-                      <label key={category.id} className="flex items-center cursor-pointer hover:text-primary-700 transition-colors">
+                      <label key={category.id} className="flex items-center cursor-pointer hover:text-[#8B2635] transition-colors">
                         <input
                           type="radio"
                           name="category"
                           value={category.id.toString()}
                           checked={selectedCategory === category.id.toString()}
                           onChange={(e) => setSelectedCategory(e.target.value)}
-                          className="mr-3 text-primary-700 focus:ring-primary-500"
+                          className="mr-3 text-[#8B2635] focus:ring-[#8B2635]"
                         />
-                        <span className={selectedCategory === category.id.toString() ? 'font-semibold text-primary-700' : ''}>
+                        <span className={selectedCategory === category.id.toString() ? 'font-semibold text-[#8B2635]' : ''}>
                           {category.name}
                         </span>
                       </label>
@@ -229,7 +209,7 @@ export default function ShopPage() {
                         max="500"
                         value={priceRange[0]}
                         onChange={(e) => setPriceRange([parseInt(e.target.value), priceRange[1]])}
-                        className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:border-primary-500"
+                        className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:border-[#8B2635]"
                         placeholder="Min"
                       />
                       <span className="text-neutral-500">-</span>
@@ -239,34 +219,13 @@ export default function ShopPage() {
                         max="500"
                         value={priceRange[1]}
                         onChange={(e) => setPriceRange([priceRange[0], parseInt(e.target.value)])}
-                        className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:border-primary-500"
+                        className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:border-[#8B2635]"
                         placeholder="Max"
                       />
                     </div>
                     <div className="text-sm text-neutral-600">
                       Bs. {priceRange[0]} - Bs. {priceRange[1]}
                     </div>
-                  </div>
-                </div>
-
-                {/* Special Filters */}
-                <div>
-                  <h3 className="text-lg font-semibold text-neutral-900 mb-4">
-                    Filtros Especiales
-                  </h3>
-                  <div className="space-y-2">
-                    <label className="flex items-center cursor-pointer">
-                      <input type="checkbox" className="mr-3 text-primary-700 focus:ring-primary-500 rounded" />
-                      <span>En Oferta</span>
-                    </label>
-                    <label className="flex items-center cursor-pointer">
-                      <input type="checkbox" className="mr-3 text-primary-700 focus:ring-primary-500 rounded" />
-                      <span>Nuevo</span>
-                    </label>
-                    <label className="flex items-center cursor-pointer">
-                      <input type="checkbox" className="mr-3 text-primary-700 focus:ring-primary-500 rounded" />
-                      <span>Orgánico</span>
-                    </label>
                   </div>
                 </div>
 
@@ -291,7 +250,7 @@ export default function ShopPage() {
             {/* Results Count */}
             <div className="mb-6 flex items-center justify-between">
               <p className="text-neutral-600">
-                Mostrando <span className="font-semibold text-neutral-900">{filteredProducts.length}</span> productos
+                Mostrando <span className="font-semibold text-neutral-900">{products.length}</span> productos
               </p>
             </div>
 
@@ -301,7 +260,7 @@ export default function ShopPage() {
                   <div key={i} className="bg-neutral-100 rounded-xl h-96 animate-pulse"></div>
                 ))}
               </div>
-            ) : filteredProducts.length === 0 ? (
+            ) : products.length === 0 ? (
               <div className="text-center py-12">
                 <p className="text-xl text-neutral-600 mb-4">No se encontraron productos</p>
                 <button
@@ -310,28 +269,40 @@ export default function ShopPage() {
                     setPriceRange([0, 500])
                     setSearchTerm('')
                   }}
-                  className="px-6 py-2 bg-primary-700 text-white rounded-lg hover:bg-primary-600 transition-colors"
+                  className="px-6 py-2 bg-[#8B2635] text-white rounded-lg hover:bg-[#7A222F] transition-colors"
                 >
                   Ver todos los productos
                 </button>
               </div>
             ) : viewMode === 'grid' ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
-                {filteredProducts.map((product) => (
-                  <div key={product.id} className="group bg-white rounded-xl shadow-soft hover:shadow-strong transition-all">
+                {products.map((product) => (
+                  <div key={product.id} className="group bg-white rounded-xl shadow-sm hover:shadow-md transition-all overflow-hidden">
                     {/* Product Image */}
-                    <div className="relative h-64 bg-gradient-to-br from-neutral-100 to-neutral-200 rounded-t-xl overflow-hidden">
+                    <div className="relative h-64 bg-gray-100 rounded-t-xl overflow-hidden">
                       {product.is_featured && (
-                        <div className="absolute top-4 left-4 bg-secondary-500 text-white px-3 py-1 rounded-full text-sm font-semibold z-10">
+                        <div className="absolute top-4 left-4 bg-[#D4A574] text-white px-3 py-1 rounded-full text-sm font-semibold z-10">
                           Destacado
                         </div>
                       )}
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
                       
+                      {product.media?.[0] ? (
+                        <Image
+                          src={product.media[0].original_url}
+                          alt={product.name}
+                          fill
+                          className="object-cover transition-transform duration-500 group-hover:scale-110"
+                        />
+                      ) : (
+                         <div className="w-full h-full flex items-center justify-center text-gray-400">
+                          No image
+                        </div>
+                      )}
+
                       {/* Quick Actions */}
                       <div className="absolute top-4 right-4 space-y-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <button className="p-2 bg-white rounded-full shadow-medium hover:bg-primary-50 transition-colors">
-                          <Heart className="h-5 w-5 text-neutral-600 hover:text-primary-700" />
+                        <button className="p-2 bg-white rounded-full shadow-md hover:bg-gray-50 transition-colors">
+                          <Heart className="h-5 w-5 text-neutral-600 hover:text-[#8B2635]" />
                         </button>
                       </div>
                     </div>
@@ -339,11 +310,13 @@ export default function ShopPage() {
                     {/* Product Info */}
                     <div className="p-4 sm:p-6">
                       <div className="mb-2">
-                        <p className="text-xs sm:text-sm text-neutral-500">{categories.find(c => c.id === product.category_id)?.name}</p>
+                        <p className="text-xs sm:text-sm text-neutral-500">{product.category?.name}</p>
                       </div>
-                      <h3 className="text-lg sm:text-xl font-semibold text-neutral-900 mb-2 group-hover:text-primary-700 transition-colors">
-                        {product.name}
-                      </h3>
+                      <Link href={`/shop/${product.id}`}>
+                        <h3 className="text-lg sm:text-xl font-semibold text-neutral-900 mb-2 group-hover:text-[#8B2635] transition-colors">
+                          {product.name}
+                        </h3>
+                      </Link>
                       <p className="text-neutral-600 text-xs sm:text-sm mb-3 sm:mb-4 line-clamp-2">
                         {product.description}
                       </p>
@@ -352,7 +325,7 @@ export default function ShopPage() {
                       <div className="flex items-center mb-4">
                         <div className="flex">
                           {[...Array(5)].map((_, i) => (
-                            <Star key={i} className={`h-4 w-4 ${i < 4 ? 'text-secondary-500 fill-current' : 'text-neutral-300'}`} />
+                            <Star key={i} className={`h-4 w-4 ${i < 4 ? 'text-[#D4A574] fill-current' : 'text-neutral-300'}`} />
                           ))}
                         </div>
                         <span className="ml-2 text-sm text-neutral-500">(4.5)</span>
@@ -361,13 +334,23 @@ export default function ShopPage() {
                       {/* Price and Action */}
                       <div className="flex items-center justify-between">
                         <div>
-                          <span className="text-lg sm:text-xl md:text-2xl font-bold text-primary-700">Bs. {product.price}</span>
-                          {product.unit && (
-                            <span className="text-xs sm:text-sm text-neutral-500 ml-1">/{product.unit}</span>
+                          <span className="text-lg sm:text-xl md:text-2xl font-bold text-[#8B2635]">
+                            Bs. {product.promo_price || product.base_price}
+                          </span>
+                          {product.unit_type && (
+                            <span className="text-xs sm:text-sm text-neutral-500 ml-1">/{product.unit_type}</span>
                           )}
                         </div>
-                        <button className="p-1.5 sm:p-2 bg-primary-700 text-white rounded-lg hover:bg-primary-600 transition-colors">
-                          <ShoppingCart className="h-4 w-4 sm:h-5 sm:w-5" />
+                        <button
+                          onClick={(e) => handleAddToCart(e, product.id)}
+                          disabled={addingId === product.id}
+                          className="p-2 bg-[#8B2635] text-white rounded-lg hover:bg-[#7A222F] transition-colors disabled:opacity-70"
+                        >
+                          {addingId === product.id ? (
+                            <Loader2 className="h-5 w-5 animate-spin" />
+                          ) : (
+                            <ShoppingCart className="h-5 w-5" />
+                          )}
                         </button>
                       </div>
                     </div>
@@ -376,15 +359,28 @@ export default function ShopPage() {
               </div>
             ) : (
               <div className="space-y-4">
-                {filteredProducts.map((product) => (
-                  <div key={product.id} className="bg-white rounded-xl shadow-soft hover:shadow-medium transition-all p-6 flex gap-6">
+                {products.map((product) => (
+                  <div key={product.id} className="bg-white rounded-xl shadow-sm hover:shadow-md transition-all p-6 flex gap-6">
                     {/* Product Image */}
-                    <div className="w-48 h-48 bg-gradient-to-br from-neutral-100 to-neutral-200 rounded-lg flex-shrink-0"></div>
+                    <div className="relative w-48 h-48 bg-gray-100 rounded-lg flex-shrink-0 overflow-hidden">
+                        {product.media?.[0] ? (
+                        <Image
+                          src={product.media[0].original_url}
+                          alt={product.name}
+                          fill
+                          className="object-cover"
+                        />
+                      ) : (
+                         <div className="w-full h-full flex items-center justify-center text-gray-400">
+                          No image
+                        </div>
+                      )}
+                    </div>
                     
                     {/* Product Info */}
                     <div className="flex-1">
                       <div className="mb-2">
-                        <p className="text-sm text-neutral-500">{categories.find(c => c.id === product.category_id)?.name}</p>
+                        <p className="text-sm text-neutral-500">{product.category?.name}</p>
                       </div>
                       <h3 className="text-2xl font-semibold text-neutral-900 mb-2">
                         {product.name}
@@ -393,30 +389,30 @@ export default function ShopPage() {
                         {product.description}
                       </p>
                       
-                      {/* Rating */}
-                      <div className="flex items-center mb-4">
-                        <div className="flex">
-                          {[...Array(5)].map((_, i) => (
-                            <Star key={i} className={`h-4 w-4 ${i < 4 ? 'text-secondary-500 fill-current' : 'text-neutral-300'}`} />
-                          ))}
-                        </div>
-                        <span className="ml-2 text-sm text-neutral-500">(4.5)</span>
-                      </div>
-
                       {/* Price and Actions */}
                       <div className="flex items-center justify-between">
                         <div>
-                          <span className="text-3xl font-bold text-primary-700">Bs. {product.price}</span>
-                          {product.unit && (
-                            <span className="text-sm text-neutral-500 ml-1">/{product.unit}</span>
+                          <span className="text-3xl font-bold text-[#8B2635]">
+                             Bs. {product.promo_price || product.base_price}
+                          </span>
+                          {product.unit_type && (
+                            <span className="text-sm text-neutral-500 ml-1">/{product.unit_type}</span>
                           )}
                         </div>
                         <div className="flex gap-2">
                           <button className="p-2 bg-neutral-100 text-neutral-600 rounded-lg hover:bg-neutral-200 transition-colors">
                             <Heart className="h-5 w-5" />
                           </button>
-                          <button className="px-6 py-2 bg-primary-700 text-white rounded-lg hover:bg-primary-600 transition-colors flex items-center gap-2">
-                            <ShoppingCart className="h-5 w-5" />
+                          <button 
+                            onClick={(e) => handleAddToCart(e, product.id)}
+                            disabled={addingId === product.id}
+                            className="px-6 py-2 bg-[#8B2635] text-white rounded-lg hover:bg-[#7A222F] transition-colors flex items-center gap-2 disabled:opacity-70"
+                          >
+                            {addingId === product.id ? (
+                                <Loader2 className="h-5 w-5 animate-spin" />
+                            ) : (
+                                <ShoppingCart className="h-5 w-5" />
+                            )}
                             Agregar al Carrito
                           </button>
                         </div>
@@ -424,29 +420,6 @@ export default function ShopPage() {
                     </div>
                   </div>
                 ))}
-              </div>
-            )}
-
-            {/* Pagination */}
-            {filteredProducts.length > 0 && (
-              <div className="mt-12 flex justify-center">
-                <nav className="flex gap-2">
-                  <button className="px-4 py-2 bg-neutral-100 text-neutral-600 rounded-lg hover:bg-neutral-200 transition-colors">
-                    Anterior
-                  </button>
-                  <button className="px-4 py-2 bg-primary-700 text-white rounded-lg">
-                    1
-                  </button>
-                  <button className="px-4 py-2 bg-neutral-100 text-neutral-600 rounded-lg hover:bg-neutral-200 transition-colors">
-                    2
-                  </button>
-                  <button className="px-4 py-2 bg-neutral-100 text-neutral-600 rounded-lg hover:bg-neutral-200 transition-colors">
-                    3
-                  </button>
-                  <button className="px-4 py-2 bg-neutral-100 text-neutral-600 rounded-lg hover:bg-neutral-200 transition-colors">
-                    Siguiente
-                  </button>
-                </nav>
               </div>
             )}
           </div>

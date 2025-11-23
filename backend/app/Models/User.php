@@ -20,6 +20,8 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     protected $fillable = [
         'name',
+        'first_name',
+        'last_name',
         'email',
         'phone',
         'address_line1',
@@ -33,6 +35,9 @@ class User extends Authenticatable implements MustVerifyEmail
         'google_refresh_token',
         'avatar_url',
         'password',
+        'verification_code',
+        'verification_code_expires_at',
+        'verification_method',
     ];
 
     /**

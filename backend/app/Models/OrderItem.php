@@ -13,17 +13,22 @@ class OrderItem extends Model
     protected $fillable = [
         'order_id',
         'product_id',
+        'combo_id',
+        'item_type',
+        'name',
+        'description',
         'quantity',
-        'price_at_time',
-        'total',
-        'product_snapshot',
+        'unit',
+        'unit_price',
+        'subtotal',
+        'metadata',
     ];
 
     protected $casts = [
-        'price_at_time' => 'decimal:2',
-        'total' => 'decimal:2',
-        'quantity' => 'integer',
-        'product_snapshot' => 'array',
+        'quantity' => 'decimal:3',
+        'unit_price' => 'decimal:2',
+        'subtotal' => 'decimal:2',
+        'metadata' => 'array',
     ];
 
     // Relaciones
@@ -40,31 +45,7 @@ class OrderItem extends Model
     // Métodos de utilidad
     public function calculateTotal(): float
     {
-        return $this->quantity * $this->price_at_time;
-    }
-
-    public function getProductNameAttribute(): string
-    {
-        // Si el producto fue eliminado, usar el snapshot
-        if (!$this->product && $this->product_snapshot) {
-            return $this->product_snapshot['name'] ?? 'Producto eliminado';
-        }
-        
-        return $this->product->name ?? 'Producto no encontrado';
-    }
-
-    public function getProductImageAttribute(): ?string
-    {
-        if ($this->product) {
-            return $this->product->getFirstMediaUrl('images');
-        }
-
-        // Si el producto fue eliminado, usar el snapshot
-        if ($this->product_snapshot && isset($this->product_snapshot['image'])) {
-            return $this->product_snapshot['image'];
-        }
-
-        return null;
+        return $this->quantity * $this->unit_price;
     }
 
     // Boot method para calcular el total automáticamente
@@ -73,7 +54,7 @@ class OrderItem extends Model
         parent::boot();
         
         static::saving(function ($orderItem) {
-            $orderItem->total = $orderItem->calculateTotal();
+            $orderItem->subtotal = $orderItem->calculateTotal();
         });
     }
 }

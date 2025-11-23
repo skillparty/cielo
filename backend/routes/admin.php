@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\RecipeController;
 use App\Http\Controllers\Admin\AdminSettingsController;
 use App\Http\Controllers\Admin\AdminNotificationController;
+use App\Http\Controllers\Admin\AdminOrderController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -24,9 +25,9 @@ use Illuminate\Support\Facades\Route;
 // Grupo de rutas admin con middleware de autenticación y autorización
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin.access'])->group(function () {
     
-    // Dashboard principal
-    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
-    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard.index');
+    // Dashboard principal - usa AdminOrderController que tiene el dashboard con todos los campos
+    Route::get('/', [\App\Http\Controllers\Admin\AdminOrderController::class, 'dashboard'])->name('dashboard');
+    Route::get('/dashboard', [\App\Http\Controllers\Admin\AdminOrderController::class, 'dashboard'])->name('dashboard.index');
     
     // Gestión de usuarios con permisos específicos
     Route::resource('users', UserController::class);

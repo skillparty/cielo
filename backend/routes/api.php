@@ -39,6 +39,7 @@ Route::prefix('v1')->group(function () {
     Route::delete('/cart/{id}', [CartController::class, 'destroy']);
     Route::delete('/cart', [CartController::class, 'clear']);
     Route::get('/cart/count', [CartController::class, 'count']);
+    Route::post('/cart/checkout-qr', [CartController::class, 'checkoutQr']);
     
     // Contact
     Route::post('/contact', [ContactController::class, 'store']);
@@ -52,15 +53,23 @@ Route::prefix('v1')->group(function () {
     // Authentication
     Route::post('/auth/login', [AuthController::class, 'login']);
     Route::post('/auth/register', [AuthController::class, 'register']);
+    Route::post('/auth/send-code', [AuthController::class, 'sendCode']);
+    Route::post('/auth/verify-code', [AuthController::class, 'verifyCode']);
+    Route::post('/auth/google', [AuthController::class, 'googleLogin']);
 });
 
-// Protected routes
-Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
-    // Auth user
-    Route::get('/auth/user', [AuthController::class, 'user']);
-    Route::post('/auth/logout', [AuthController::class, 'logout']);
-    
-    // User-specific routes would go here
-    // Route::get('/orders', [OrderController::class, 'index']);
-    // Route::get('/profile', [ProfileController::class, 'show']);
-});
+    // Protected routes
+    Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
+        // Auth user
+        Route::get('/auth/user', [AuthController::class, 'user']);
+        Route::post('/auth/logout', [AuthController::class, 'logout']);
+
+        // Admin Product Management
+        Route::post('/products', [ProductController::class, 'store']);
+        Route::put('/products/{id}', [ProductController::class, 'update']);
+        Route::delete('/products/{id}', [ProductController::class, 'destroy']);
+        
+        // User-specific routes would go here
+        // Route::get('/orders', [OrderController::class, 'index']);
+        // Route::get('/profile', [ProfileController::class, 'show']);
+    });

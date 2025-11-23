@@ -54,6 +54,8 @@ class RegisteredUserController extends Controller
             'state' => $request->string('state')->toString(),
             'postal_code' => $request->string('postal_code')->toString(),
             'accepted_terms_at' => Carbon::now(),
+            // En desarrollo, verificar email automáticamente
+            'email_verified_at' => app()->environment('local') ? Carbon::now() : null,
             'password' => Hash::make($request->string('password')->toString()),
         ]);
 

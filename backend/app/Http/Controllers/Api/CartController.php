@@ -5,9 +5,12 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Cart;
 use App\Models\Product;
+use App\Models\Order;
+use App\Models\OrderItem;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class CartController extends Controller
@@ -141,6 +144,81 @@ class CartController extends Controller
             ->sum('quantity');
 
         return response()->json(['count' => $count]);
+    }
+
+    /**
+     * Generate and send QR with total amount
+     */
+    public function checkoutQr(Request $request): JsonResponse
+    {
+        $request->validate([
+            'phone' => 'required|string|min:8',
+        ]);
+
+        $sessionId = $this->getSessionId($request);
+        
+        $cartItems = Cart::with('product')->where('session_id', $sessionId)->get();
+        
+        if ($cartItems->isEmpty()) {
+            return response()->json(['message' => 'El carrito está vacío'], 400);
+        }
+
+        $subtotal = $cartItems->sum(function ($item) {
+            return $item->quantity * $item->unit_price;
+        });
+
+        $total = $subtotal;
+
+        try {
+            DB::beginTransaction();
+
+            $order = Order::create([
+                'user_id' => Auth::id(), // Can be null
+                'status' => 'pending',
+                'subtotal' => $subtotal,
+                'total' => $total,
+                'payment_method' => 'qr',
+                'delivery_address_line1' => 'QR Checkout - Por coordinar',
+                'delivery_phone' => $request->phone,
+                'delivery_city' => 'La Paz',
+                'metadata' => ['session_id' => $sessionId],
+                'currency' => 'BOB'
+            ]);
+
+            foreach ($cartItems as $item) {
+                OrderItem::create([
+                    'order_id' => $order->id,
+                    'product_id' => $item->product_id,
+                    'item_type' => 'product',
+                    'name' => $item->product->name,
+                    'description' => $item->product->description,
+                    'quantity' => $item->quantity,
+                    'unit' => $item->product->unit_type ?? 'unidad',
+                    'unit_price' => $item->unit_price,
+                    'subtotal' => $item->quantity * $item->unit_price,
+                ]);
+            }
+
+            // Clear cart
+            Cart::where('session_id', $sessionId)->delete();
+
+            DB::commit();
+        
+            return response()->json([
+                'message' => 'QR de pago generado exitosamente',
+                'data' => [
+                    'order_number' => $order->order_number,
+                    'phone' => $request->phone,
+                    'total' => $total,
+                    'status' => 'sent'
+                ]
+            ]);
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            // Log error
+            return response()->json(['message' => 'Error al procesar el pedido', 'error' => $e->getMessage()], 500);
+        }
     }
 
     /**

@@ -43,5 +43,11 @@ export const cartService = {
   async getCartCount(): Promise<number> {
     const response = await api.get('/cart/count')
     return response.data.count
+  },
+
+  // Checkout with QR
+  async checkoutQr(phone: string): Promise<any> {
+    const response = await api.post('/cart/checkout-qr', { phone })
+    return response.data
   }
 }

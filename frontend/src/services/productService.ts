@@ -45,5 +45,28 @@ export const productService = {
   async getProductsByCategory(categoryId: string): Promise<ProductsResponse & { category: Category }> {
     const response = await api.get(`/products/category/${categoryId}`)
     return response.data
+  },
+
+  // Admin: Create product
+  async createProduct(data: FormData | Partial<Product>): Promise<Product> {
+    const response = await api.post('/products', data)
+    return response.data.data
+  },
+
+  // Admin: Update product
+  async updateProduct(id: string, data: FormData | Partial<Product>): Promise<Product> {
+    if (data instanceof FormData) {
+      data.append('_method', 'PUT')
+      const response = await api.post(`/products/${id}`, data)
+      return response.data.data
+    }
+
+    const response = await api.put(`/products/${id}`, data)
+    return response.data.data
+  },
+
+  // Admin: Delete product
+  async deleteProduct(id: string): Promise<void> {
+    await api.delete(`/products/${id}`)
   }
 }

@@ -125,4 +125,88 @@ class ProductController extends Controller
             ]
         ]);
     }
+
+    /**
+     * Store a newly created product in storage.
+     */
+    public function store(Request $request): JsonResponse
+    {
+        \Illuminate\Support\Facades\Log::info('Product Store Request', [
+            'all' => $request->all(),
+            'files' => $request->allFiles(),
+            'headers' => $request->headers->all()
+        ]);
+
+        $validated = $request->validate([
+            'category_id' => 'required|exists:categories,id',
+            'name' => 'required|string|max:255',
+            'sku' => 'required|string|unique:products,sku|max:50',
+            'slug' => 'nullable|string|unique:products,slug|max:255',
+            'description' => 'nullable|string',
+            'base_price' => 'required|numeric|min:0',
+            'stock' => 'required|numeric|min:0',
+            'is_active' => 'boolean',
+            'is_featured' => 'boolean',
+            'unit_type' => 'required|string', // e.g. 'kg', 'unit'
+            'image' => 'nullable|image|max:2048', // 2MB max
+        ]);
+
+        if (empty($validated['slug'])) {
+            $validated['slug'] = \Illuminate\Support\Str::slug($validated['name']);
+        }
+
+        $product = Product::create($validated);
+
+        if ($request->hasFile('image')) {
+            $product->addMediaFromRequest('image')->toMediaCollection('images');
+        }
+
+        return response()->json(['data' => $product->load('media')], 201);
+    }
+
+    /**
+     * Update the specified product in storage.
+     */
+    public function update(Request $request, string $id): JsonResponse
+    {
+        $product = Product::findOrFail($id);
+
+        $validated = $request->validate([
+            'category_id' => 'sometimes|exists:categories,id',
+            'name' => 'sometimes|string|max:255',
+            'sku' => 'sometimes|string|max:50|unique:products,sku,' . $product->id,
+            'slug' => 'nullable|string|max:255|unique:products,slug,' . $product->id,
+            'description' => 'nullable|string',
+            'base_price' => 'sometimes|numeric|min:0',
+            'stock' => 'sometimes|numeric|min:0',
+            'is_active' => 'boolean',
+            'is_featured' => 'boolean',
+            'unit_type' => 'sometimes|string',
+            'image' => 'nullable|image|max:2048',
+        ]);
+
+        if (isset($validated['name']) && empty($request->slug)) {
+             $validated['slug'] = \Illuminate\Support\Str::slug($validated['name']);
+        }
+
+        $product->update($validated);
+
+        if ($request->hasFile('image')) {
+            $product->clearMediaCollection('images');
+            $product->addMediaFromRequest('image')->toMediaCollection('images');
+        }
+
+        return response()->json(['data' => $product->load('media')]);
+    }
+
+    /**
+     * Remove the specified product from storage.
+     */
+    public function destroy(string $id): JsonResponse
+    {
+        $product = Product::findOrFail($id);
+        $product->delete();
+
+        return response()->json(['message' => 'Product deleted successfully']);
+    }
 }

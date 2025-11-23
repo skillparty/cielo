@@ -20,7 +20,8 @@ import {
   Facebook,
   Music2,
   Cloud,
-  LogOut
+  LogOut,
+  LayoutDashboard
 } from 'lucide-react'
 
 interface NavItem {
@@ -84,7 +85,7 @@ export default function Header() {
     <>
       {/* Main Header */}
       <header className={cn(
-        "sticky top-0 z-50 transition-all duration-300 w-full relative overflow-hidden",
+        "sticky top-0 z-50 transition-all duration-300 w-full relative",
         scrolled ? "shadow-2xl" : "shadow-xl"
       )}
       style={{backgroundColor: '#8B2635'}}>
@@ -279,6 +280,16 @@ export default function Header() {
                         <p className="text-sm font-semibold text-neutral-900">{user.name}</p>
                         <p className="text-xs text-neutral-500 truncate">{user.email}</p>
                       </div>
+                      {user.email === 'admin@cielocarnes.test' && (
+                        <Link
+                          href="/admin"
+                          className="flex items-center px-4 py-2.5 text-sm text-neutral-700 hover:bg-neutral-50 transition-colors border-b border-neutral-100"
+                          onClick={() => setUserMenuOpen(false)}
+                        >
+                          <LayoutDashboard className="h-4 w-4 mr-3" />
+                          Panel Admin
+                        </Link>
+                      )}
                       <Link
                         href="/profile"
                         className="flex items-center px-4 py-2.5 text-sm text-neutral-700 hover:bg-neutral-50 transition-colors"
@@ -403,6 +414,16 @@ export default function Header() {
                         </div>
                       </div>
                     </div>
+                    {user.email === 'admin@cielocarnes.test' && (
+                      <Link
+                        href="/admin"
+                        className="flex items-center px-4 py-2.5 text-base font-medium text-neutral-700 hover:bg-neutral-50 rounded-md"
+                        onClick={() => setMobileMenuOpen(false)}
+                      >
+                        <LayoutDashboard className="h-5 w-5 mr-2" />
+                        Panel Admin
+                      </Link>
+                    )}
                     <Link
                       href="/profile"
                       className="flex items-center px-4 py-2.5 text-base font-medium text-neutral-700 hover:bg-neutral-50 rounded-md"
