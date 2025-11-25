@@ -68,6 +68,12 @@ Route::prefix('v1')->group(function () {
         Route::post('/products', [ProductController::class, 'store']);
         Route::put('/products/{id}', [ProductController::class, 'update']);
         Route::delete('/products/{id}', [ProductController::class, 'destroy']);
+
+        // Admin Recipe Management
+        Route::get('/admin/recipes', [RecipeController::class, 'adminIndex']);
+        Route::post('/recipes', [RecipeController::class, 'store']);
+        Route::put('/recipes/{id}', [RecipeController::class, 'update']);
+        Route::delete('/recipes/{id}', [RecipeController::class, 'destroy']);
         
         // User-specific routes would go here
         // Route::get('/orders', [OrderController::class, 'index']);

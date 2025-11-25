@@ -43,5 +43,29 @@ export const recipeService = {
   async getRecipesByDifficulty(difficulty: number): Promise<RecipesResponse> {
     const response = await api.get(`/recipes/difficulty/${difficulty}`)
     return response.data
+  },
+
+  // Admin: Get all recipes (including unpublished)
+  async getAdminRecipes(filters: RecipeFilters = {}): Promise<RecipesResponse> {
+    const response = await api.get('/admin/recipes', { params: filters })
+    return response.data
+  },
+
+  // Admin: Create recipe
+  async createRecipe(data: FormData): Promise<Recipe> {
+    const response = await api.post('/recipes', data)
+    return response.data.data
+  },
+
+  // Admin: Update recipe
+  async updateRecipe(id: string, data: FormData): Promise<Recipe> {
+    data.append('_method', 'PUT')
+    const response = await api.post(`/recipes/${id}`, data)
+    return response.data.data
+  },
+
+  // Admin: Delete recipe
+  async deleteRecipe(id: string): Promise<void> {
+    await api.delete(`/recipes/${id}`)
   }
 }

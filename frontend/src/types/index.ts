@@ -87,6 +87,17 @@ export interface OrderItem {
   total: number
 }
 
+export interface RecipeProductPivot {
+  quantity: number
+  unit: string
+  is_optional: boolean
+  display_order: number
+}
+
+export interface RecipeProduct extends Product {
+  pivot?: RecipeProductPivot
+}
+
 export interface Recipe {
   id: string
   category_id: string
@@ -106,7 +117,7 @@ export interface Recipe {
   is_published: boolean
   published_at: string
   category?: Category
-  products?: Product[]
+  products?: RecipeProduct[]
   media?: any[]
   created_at: string
   updated_at: string

@@ -12,15 +12,18 @@ class Cart extends Model
 
     protected $fillable = [
         'user_id',
+        'session_id',
         'product_id',
         'quantity',
+        'unit_price',
         'price_at_time',
         'notes',
     ];
 
     protected $casts = [
         'price_at_time' => 'decimal:2',
-        'quantity' => 'integer',
+        'unit_price' => 'decimal:2',
+        'quantity' => 'decimal:3',
     ];
 
     // Relaciones
